@@ -13,7 +13,7 @@ from pathlib import Path
 # ---------- edit these three ----------
 AUTHOR = "Varsha Hunjan"
 REPO_URL = "https://github.com/varshu01/sec-filings-agent"
-LIVE_APP_URL = ""  # e.g. "https://sec-filings-agent.streamlit.app"; leave empty to hide the button
+LIVE_APP_URL = "https://filings-analyst.streamlit.app"  # e.g. "https://sec-filings-agent.streamlit.app"; leave empty to hide the button
 # --------------------------------------
 
 RESULTS = Path("data/eval_results.json")

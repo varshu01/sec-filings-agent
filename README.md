@@ -4,6 +4,8 @@ A question-answering agent over a company's 10-K filing. It answers qualitative 
 
 **Project page (recorded examples, evaluation, failures found):** https://varshu01.github.io/sec-filings-agent/
 
+**Live app:** https://filings-analyst.streamlit.app
+
 ## How it works
 
 | Piece | What it does |
