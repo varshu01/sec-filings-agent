@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.bak
+*.broken
+*.old
+*.before_*
+data/*
+!data/chroma/
+!data/eval_results.json
+patch_site*.py

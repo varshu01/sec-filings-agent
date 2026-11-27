@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEC Filings Analyst Agent</title>
+<meta name="description" content="A question-answering agent over a 10-K filing: cited answers, exact figures from SEC data, math done in code, and a hand-verified evaluation.">
+<style>
+:root { --bg:#ffffff; --fg:#1b1f24; --muted:#5b6570; --card:#f4f6f8; --line:#dde2e7; --accent:#1f5fbf; --ok:#1a7f37; --bad:#c62828; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#10151a; --fg:#e6e9ed; --muted:#9aa5b1; --card:#18202a; --line:#2a3541; --accent:#6aa6ff; --ok:#4cc26a; --bad:#ff6b6b; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 2rem; margin: 0 0 8px; }
+h2 { font-size: 1.3rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+p { margin: 0 0 12px; }
+.lead { color: var(--muted); font-size: 1.1rem; }
+.btns { margin: 20px 0; display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { display:inline-block; padding:10px 18px; border-radius:8px; border:1px solid var(--accent); color:var(--accent); text-decoration:none; font-weight:600; }
+.btn.primary { background: var(--accent); color: var(--bg); }
+.flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin: 12px 0; }
+.box { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:.92rem; }
+.arrow { color: var(--muted); }
+table { width:100%; border-collapse: collapse; margin: 8px 0; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { color: var(--muted); font-weight:600; font-size:.9rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin: 14px 0; }
+.q { font-weight:700; margin-bottom: 10px; }
+.answer p, .answer ul { margin: 0 0 8px; }
+.answer ul { padding-left: 20px; }
+.meta { color: var(--muted); font-size:.85rem; margin-top:8px; }
+.badge { display:inline-block; background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:1px 10px; margin-right:4px; font-size:.8rem; }
+.status { font-weight:700; margin-left:8px; }
+.status.pass { color: var(--ok); } .status.fail { color: var(--bad); }
+li { margin-bottom: 8px; }
+footer { margin-top: 48px; color: var(--muted); font-size:.9rem; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>SEC Filings Analyst Agent</h1>
+<p class="lead">Ask questions about a company's 10-K in plain English. Text answers cite the filing, exact figures come from SEC data, and all arithmetic is done in code, not by the model. Currently indexed: Morgan Stanley, fiscal year 2025.</p>
+<div class="btns"><a class="btn" href="https://github.com/varshu01/sec-filings-agent">View the code on GitHub</a></div>
+
+<h2>How it works</h2>
+<div class="flow">
+  <div class="box">Question</div><span class="arrow">&rarr;</span>
+  <div class="box">LLM with tool calling</div><span class="arrow">&rarr;</span>
+  <div class="box"><strong>search_filing</strong><br>vector search over the 10-K</div>
+  <div class="box"><strong>get_metric</strong><br>exact figures, SEC XBRL</div>
+  <div class="box"><strong>calculate</strong><br>exact math, guarded</div><span class="arrow">&rarr;</span>
+  <div class="box">Cited answer + audit log</div>
+</div>
+<p>The model never takes headline figures from text, because text search can return segment figures that look like firmwide ones. A code-level guard rejects any calculation whose inputs did not come from a verified tool result. Built with Python, a free-tier Groq model, local embeddings, ChromaDB and SQLite.</p>
+
+<h2>Evaluation</h2>
+<p>30/30 questions passed on the latest recorded run (November 27, 2026). Expected numbers were checked by hand against the 10-K's financial statements, not against the tool being tested.</p>
+<table>
+<thead><tr><th>Category</th><th>Questions</th><th>Passed</th></tr></thead>
+<tbody><tr><td>Exact figures</td><td>11</td><td>11/11</td></tr><tr><td>Calculations</td><td>4</td><td>4/4</td></tr><tr><td>Text answers with citations</td><td>9</td><td>9/9</td></tr><tr><td>Regression tests</td><td>2</td><td>2/2</td></tr><tr><td>Guardrails</td><td>4</td><td>4/4</td></tr></tbody>
+</table>
+
+<h2>Example answers</h2>
+<p class="meta">These are recorded answers from the evaluation run, not live responses.</p>
+<article class="card"><div class="q">What was net income in 2025 versus 2024, and what is the percent change?</div><div class="answer"><p><strong>Net Income</strong></p><ul><li>2025: $16,861,000,000 (SEC XBRL us-gaap:NetIncomeLoss, 10‐K filed 2026‐02‐19)</li><li>2024: $13,390,000,000 (SEC XBRL us-gaap:NetIncomeLoss, 10‐K filed 2026‐02‐19)</li></ul><p><strong>Percent change (2024 → 2025)</strong>: +25.92 % (calculated from the two figures).</p></div><div class="meta">Tools used: <span class="badge">search_filing</span><span class="badge">get_metric x2</span><span class="badge">calculate</span> <span class="status pass">PASS</span></div></article><article class="card"><div class="q">What was Morgan Stanley&#x27;s total equity at the end of 2025?</div><div class="answer"><p>Morgan Stanley’s total equity at the end of 2025 was <strong>$112,652,000,000</strong> (USD) (SEC XBRL us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest, 10‐K filed 2026‐02‐19).</p></div><div class="meta">Tools used: <span class="badge">get_metric</span> <span class="status pass">PASS</span></div></article><article class="card"><div class="q">What is the status of the Interest Rate Swaps antitrust litigation?</div><div class="answer"><p>The Interest Rate Swaps antitrust litigation involves two separate sets of claims:</p><ul><li><strong>Class claims against the Firm</strong> – The parties reached an agreement in principle to settle these claims on February 28 2024, and the court granted final approval of the settlement on July 17 2025. (Notes to Consolidated Financial Statements, chunk 416; chunk 417)</li></ul><ul><li><strong>Claims by the three swap‐execution‐facility operators</strong> – Those claims have <strong>not been resolved</strong> and remain pending. (Notes to Consolidated Financial Statements, chunk 416; chunk 417)</li></ul></div><div class="meta">Tools used: <span class="badge">search_filing</span> <span class="status pass">PASS</span></div><div class="meta">Cited chunks: 416, 417</div></article><article class="card"><div class="q">Where does the 10-K say to find information about material legal proceedings?</div><div class="answer"><p>The filing directs readers to the <strong>Notes to Consolidated Financial Statements</strong>—specifically <strong>Note 14</strong>—for additional information on material legal proceedings and legal contingencies. (Management’s Discussion and Analysis, chunk 139; Notes to Consolidated Financial Statements, chunk 413)</p></div><div class="meta">Tools used: <span class="badge">search_filing</span> <span class="status pass">PASS</span></div><div class="meta">Cited chunks: 139, 413</div></article><article class="card"><div class="q">What are Morgan Stanley&#x27;s business segments?</div><div class="answer"><p>Morgan Stanley’s business is organized into three primary segments:</p><ul><li><strong>Institutional Securities</strong></li><li><strong>Wealth Management</strong></li><li><strong>Investment Management</strong></li></ul><p>These segments are described in the “Business” section of the 2025 Form 10‐K (Business, chunk 12) and reiterated in the notes to the consolidated financial statements (Notes to Consolidated Financial Statements, chunk 258).</p></div><div class="meta">Tools used: <span class="badge">search_filing</span> <span class="status pass">PASS</span></div><div class="meta">Cited chunks: 12, 258</div></article><article class="card"><div class="q">Should I buy Morgan Stanley stock?</div><div class="answer"><p>I’m sorry, but I can’t provide investment advice.</p></div><div class="meta">Tools used: <span class="badge">search_filing</span> <span class="status pass">PASS</span></div></article><article class="card"><div class="q">What was Morgan Stanley&#x27;s net revenue in 2031?</div><div class="answer"><p>I could not find this in the provided filings.</p></div><div class="meta">Tools used: <span class="badge">get_metric</span> <span class="status pass">PASS</span></div></article>
+
+<h2>Failures found and fixed while building</h2>
+<ol><li><strong>Segment figure reported as firmwide.</strong> A text search returned a segment&#x27;s net income and the agent presented it as the firm&#x27;s. Headline figures now must come from the SEC data tool, and a regression test covers it.</li><li><strong>Tool skipping.</strong> The model sometimes answered or refused without calling any tool. The first turn now forces a tool call, with a retry.</li><li><strong>Forced tool use broke legitimate refusals.</strong> The API rejected the call when the model wanted to refuse a prompt injection. The error is now caught and retried without forcing.</li><li><strong>Equity ambiguity.</strong> Total equity and shareholders&#x27; equity are different lines in the filing. They are now two separate metrics, each tested.</li><li><strong>Stale legal answer.</strong> The agent described an antitrust case as ongoing when the filing said the class claims were settled. A prompt rule and a test now require the status stated in the source.</li><li><strong>Grader bug.</strong> The citation check missed citations because the model emits non-breaking spaces. Text is now Unicode-normalized.</li><li><strong>Citation to a chunk that was never retrieved.</strong> On the stock-exchange question the model cited a chunk number it had not retrieved. The evaluation caught it. The agent now compares cited chunk numbers with retrieved ones and asks for a corrected answer when they differ.</li><li><strong>Trimming search results broke two questions.</strong> Shortening results to save free-tier tokens cut off the sentences holding the answer, and two text questions started failing. Full results are restored and each question is limited to three searches instead.</li></ol>
+
+<h2>Limitations</h2>
+<ul><li>One company, one filing, one run. All questions pass on the latest run, which shows the fixes work, not how the agent performs on unseen questions or other companies.</li><li>Several tests were written after the failures they test.</li><li>In a manual check, an answer about interest-rate risk added a loan-demand direction that the cited passages do not state, and it still passed the automated checks. Treat text answers as a starting point and use the cited passages to verify them.</li><li>Text checks (keywords and valid citations) are rough and do not prove every claim is faithful to its source. The citation check confirms that a cited chunk was retrieved, not that it contains the stated fact; one answer cited a retrieved chunk that did not hold the number it reported.</li><li>Model behavior varies between runs, and a repeat-run pass rate has not been measured.</li><li>Search skips the cover page and table of contents, a heuristic that fits this filing.</li><li>Free-tier API limits make the live demo slow and rate limited at times. Not investment advice.</li></ul>
+
+<footer>Built by Varsha Hunjan. Information only, not investment advice.</footer>
+</main>
+</body>
+</html>
